@@ -6,9 +6,9 @@ import { AnimatedSection } from "@/components/AnimatedSection";
 import {
   CalendarDays, Star, Snowflake, Leaf, Sun, Flower2,
   Heart, Sparkles, Trees, Smartphone, Smile, ArrowRight,
-  Rocket, Users2, Lightbulb, Compass, Handshake, Target, Loader2, CheckCircle2,
+  ChevronLeft, ChevronRight, Users2, Lightbulb, Compass, Handshake, Target, Loader2, CheckCircle2,
 } from "lucide-react";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Snowfall } from "@/components/Snowfall";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,9 +24,9 @@ export const Route = createFileRoute("/camps")({
   head: () => ({
     meta: [
       { title: "Табори — UFO STEAM HUB" },
-      { name: "description", content: "STEAM-табори для дітей — літні школи, підліткові табори та сезонні програми." },
+      { name: "description", content: "STEAM-табори для дітей і підлітків та сезонні програми." },
       { property: "og:title", content: "Табори — UFO STEAM HUB" },
-      { property: "og:description", content: "Літні школи, підліткові табори та тематичні програми UFO STEAM HUB." },
+      { property: "og:description", content: "Сезонні та підліткові табори UFO STEAM HUB." },
     ],
   }),
   component: CampsPage,
@@ -94,8 +94,6 @@ const seasons = [
     desc: "присвячуємо магії свят і пошуку світла в собі",
     icon: Snowflake,
     bg: "bg-ufo-blue",
-    text: "text-white",
-    accent: "bg-white/20",
     features: [
       "Новорічні майстерні та творчі проєкти",
       "Пошук світла та тепла у собі",
@@ -115,8 +113,6 @@ const seasons = [
     desc: "енергія міста, табір для підлітків щоб полюбити себе і знайти себе у цьому місті",
     icon: Leaf,
     bg: "bg-ufo-pink",
-    text: "text-white",
-    accent: "bg-white/20",
     features: [
       "Формат для підлітків",
       "Дослідження міста та себе у ньому",
@@ -136,8 +132,6 @@ const seasons = [
     desc: "у ритмі з природою а також тематичні табори",
     icon: Sun,
     bg: "bg-ufo-yellow",
-    text: "text-primary",
-    accent: "bg-primary/15",
     features: [
       "Тематичні тижні протягом літа",
       "У ритмі з природою",
@@ -157,8 +151,6 @@ const seasons = [
     desc: "детективні пригоди",
     icon: Flower2,
     bg: "bg-ufo-green",
-    text: "text-white",
-    accent: "bg-white/20",
     features: [
       "Детективні квести та розслідування",
       "Логіка, спостережливість, команда",
@@ -172,15 +164,6 @@ const seasons = [
       spring4,
     ],
   },
-];
-
-const summerSchoolFeatures = [
-  { title: "Короткі інтенсивні формати", icon: Rocket, bg: "bg-ufo-blue/10", color: "text-primary" },
-  { title: "Практичні заняття щодня", icon: Sparkles, bg: "bg-ufo-yellow/30", color: "text-primary" },
-  { title: "Власний результат наприкінці програми", icon: Star, bg: "bg-ufo-pink/10", color: "text-ufo-pink" },
-  { title: "Творчість + технології", icon: Lightbulb, bg: "bg-ufo-green/10", color: "text-ufo-green" },
-  { title: "Дружня атмосфера", icon: Smile, bg: "bg-ufo-pink/10", color: "text-ufo-pink" },
-  { title: "Підходить для дітей, які хочуть спробувати новий напрям", icon: Compass, bg: "bg-ufo-blue/10", color: "text-primary" },
 ];
 
 const teenCampFeatures = [
@@ -445,15 +428,11 @@ function CampDetailsDialog({ camp, open, onOpenChange }: {
 }
 
 function CampsPage() {
-  const [activeSeason, setActiveSeason] = useState<string>(seasons[0].key);
   const [selectedCamp, setSelectedCamp] = useState<UpcomingCamp | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
-  const [seasonLightbox, setSeasonLightbox] = useState<{
-    title: string;
-    images: string[];
-    index: number;
-  } | null>(null);
+  const [story, setStory] = useState<{ season: (typeof seasons)[number]; index: number } | null>(null);
+  const storyTrigger = useRef<HTMLButtonElement | null>(null);
   const touchStartX = useRef<number | null>(null);
 
   function openCamp(camp: UpcomingCamp) {
@@ -461,384 +440,256 @@ function CampsPage() {
     setDetailsOpen(true);
   }
 
-  function openSeasonLightbox(title: string, images: string[], index: number) {
-    setSeasonLightbox({ title, images, index });
-  }
-
-  function showPrevSeasonPhoto() {
-    setSeasonLightbox((current) => {
+  function moveStory(direction: number) {
+    setStory((current) => {
       if (!current) return current;
-
-      return {
-        ...current,
-        index: current.index === 0 ? current.images.length - 1 : current.index - 1,
-      };
-    });
-  }
-
-  function showNextSeasonPhoto() {
-    setSeasonLightbox((current) => {
-      if (!current) return current;
-
-      return {
-        ...current,
-        index: current.index === current.images.length - 1 ? 0 : current.index + 1,
-      };
+      const count = current.season.gallery.length + 1;
+      return { ...current, index: (current.index + direction + count) % count };
     });
   }
 
   return (
     <>
-      {/* Hero */}
-      <section className="page-intro py-12 md:py-28 bg-ufo-cream text-center relative overflow-hidden">
-        <Star4 className="absolute top-10 left-10" color="#f7df5d" size={50} />
-        <Dot className="absolute top-20 right-20" color="var(--ufo-pink)" size={20} />
-        <Squiggle className="absolute bottom-10 right-10 opacity-70" color="#17c590" size={130} />
-        <BlobShape className="absolute -bottom-12 -left-12 opacity-25" color="#3056dd" size={200} />
+      <div className="home-snow-content">
+        <Snowfall light />
+        {/* Hero */}
+        <section className="page-intro py-12 md:py-28 bg-ufo-cream text-center relative overflow-hidden">
+          <Star4 className="absolute top-10 left-10" color="#f7df5d" size={50} />
+          <Dot className="absolute top-20 right-20" color="var(--ufo-pink)" size={20} />
+          <Squiggle className="absolute bottom-10 right-10 opacity-70" color="#17c590" size={130} />
+          <BlobShape className="absolute -bottom-12 -left-12 opacity-25" color="#3056dd" size={200} />
 
-        <AnimatedSection className="relative mx-auto max-w-3xl px-4">
-          <h1 className="text-3xl md:text-5xl font-semibold text-foreground">
-            Наші <span className="text-ufo-pink">табори</span>
-          </h1>
-          <p className="mt-6 text-lg text-muted-foreground">
-            Канікули з користю — STEAM-табори UFO STEAM HUB, де діти відкривають нове, знаходять друзів та отримують незабутні враження.
-          </p>
-        </AnimatedSection>
-      </section>
-
-      
-      {/* Літні школи */}
-      <section className="section-art py-12 md:py-20 bg-ufo-cream">
-        <SectionDecor tone="mint" side="right" />
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <AnimatedSection className="text-center mb-12 max-w-3xl mx-auto">
-            <h2 className="text-3xl md:text-4xl font-semibold text-foreground">
-              Літні <span className="text-ufo-pink">школи</span>
-            </h2>
-            <p className="mt-4 text-muted-foreground">
-              Літні школи UFO STEAM HUB — це короткі тематичні програми, де діти створюють власні проєкти, пробують нові технології, працюють у команді та навчаються через практику.
+          <AnimatedSection className="relative mx-auto max-w-3xl px-4">
+            <h1 className="text-3xl md:text-5xl font-semibold text-foreground">
+              Наші <span className="text-ufo-pink">табори</span>
+            </h1>
+            <p className="mt-6 text-lg text-muted-foreground">
+              Канікули з користю — STEAM-табори UFO STEAM HUB, де діти відкривають нове, знаходять друзів та отримують незабутні враження.
             </p>
           </AnimatedSection>
+        </section>
 
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
-            {summerSchoolFeatures.map((f, i) => (
-              <AnimatedSection key={f.title} delay={i * 0.05}>
-                <div className="rounded-2xl md:rounded-3xl bg-card border-2 border-border p-3 md:p-6 shadow-sm hover:shadow-md md:hover:-translate-y-1 transition-all h-full">
-                  <div className={`${f.bg} rounded-xl md:rounded-2xl w-10 h-10 md:w-14 md:h-14 flex items-center justify-center mb-2 md:mb-4`}>
-                    <f.icon className={`h-5 w-5 md:h-7 md:w-7 ${f.color}`} strokeWidth={1.75} />
+
+        {/* Правила нашого табору */}
+        <section className="section-art py-12 md:py-20 bg-background">
+          <SectionDecor tone="sun" side="left" />
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <AnimatedSection className="text-center mb-12 max-w-2xl mx-auto">
+              <h2 className="text-3xl md:text-4xl font-semibold text-foreground">
+                Правила <span className="text-primary">нашого табору</span>
+              </h2>
+              <p className="mt-4 text-muted-foreground">
+                Кілька простих орієнтирів, які роблять кожен день у таборі теплим і цікавим.
+              </p>
+            </AnimatedSection>
+
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
+              {campRules.map((r, i) => (
+                <AnimatedSection key={r.title} delay={i * 0.05}>
+                  <div className={`rounded-2xl md:rounded-3xl bg-card border-2 ${r.accent} p-3 md:p-5 text-center shadow-sm hover:shadow-md md:hover:-translate-y-1 transition-all h-full`}>
+                    <div className={`${r.bg} rounded-xl md:rounded-2xl w-10 h-10 md:w-14 md:h-14 mx-auto flex items-center justify-center mb-2 md:mb-3`}>
+                      <r.icon className={`h-5 w-5 md:h-7 md:w-7 ${r.color}`} strokeWidth={1.75} />
+                    </div>
+                    <p className="text-xs md:text-sm font-semibold text-foreground">
+                      {r.title}
+                    </p>
+                    <p className="mt-1.5 md:mt-2 text-[11px] md:text-xs text-muted-foreground leading-relaxed">
+                      {r.subtitle}
+                    </p>
                   </div>
-                  <p className="text-sm md:text-base font-semibold text-foreground leading-snug">
-                    {f.title}
-                  </p>
-                </div>
-              </AnimatedSection>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Правила нашого табору */}
-      <section className="section-art py-12 md:py-20 bg-background">
-        <SectionDecor tone="sun" side="left" />
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <AnimatedSection className="text-center mb-12 max-w-2xl mx-auto">
-            <h2 className="text-3xl md:text-4xl font-semibold text-foreground">
-              Правила <span className="text-primary">нашого табору</span>
-            </h2>
-            <p className="mt-4 text-muted-foreground">
-              Кілька простих орієнтирів, які роблять кожен день у таборі теплим і цікавим.
-            </p>
-          </AnimatedSection>
-
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
-            {campRules.map((r, i) => (
-              <AnimatedSection key={r.title} delay={i * 0.05}>
-                <div className={`rounded-2xl md:rounded-3xl bg-card border-2 ${r.accent} p-3 md:p-5 text-center shadow-sm hover:shadow-md md:hover:-translate-y-1 transition-all h-full`}>
-                  <div className={`${r.bg} rounded-xl md:rounded-2xl w-10 h-10 md:w-14 md:h-14 mx-auto flex items-center justify-center mb-2 md:mb-3`}>
-                    <r.icon className={`h-5 w-5 md:h-7 md:w-7 ${r.color}`} strokeWidth={1.75} />
-                  </div>
-                  <p className="text-xs md:text-sm font-semibold text-foreground">
-                    {r.title}
-                  </p>
-                  <p className="mt-1.5 md:mt-2 text-[11px] md:text-xs text-muted-foreground leading-relaxed">
-                    {r.subtitle}
-                  </p>
-                </div>
-              </AnimatedSection>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Табори за сезонами — interactive */}
-      <section className="section-art py-12 md:py-20 bg-background">
-        <SectionDecor tone="rose" side="right" />
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <AnimatedSection className="text-center mb-12 max-w-2xl mx-auto">
-            <h2 className="text-3xl md:text-4xl font-semibold text-foreground">
-              Атмосфера наших <span className="text-ufo-green">таборів і літніх шкіл</span>
-            </h2>
-            <p className="mt-4 text-muted-foreground">
-              Оберіть сезон, щоб побачити особливості та галерею.
-            </p>
-          </AnimatedSection>
-
-          <Tabs value={activeSeason} onValueChange={setActiveSeason} className="w-full">
-            <TabsList className="flex flex-wrap h-auto justify-center gap-2 bg-transparent p-0 mb-8">
-              {seasons.map((s) => (
-                <TabsTrigger
-                  key={s.key}
-                  value={s.key}
-                  className="rounded-lg border-2 border-border bg-card px-5 py-2 text-sm font-semibold text-foreground data-[state=active]:bg-ufo-yellow data-[state=active]:text-primary data-[state=active]:border-ufo-yellow data-[state=active]:shadow-md"
-                >
-                  <s.icon className="h-4 w-4 mr-2" /> {s.name}
-                </TabsTrigger>
+                </AnimatedSection>
               ))}
-            </TabsList>
-
-            {seasons.map((s) => (
-              <TabsContent key={s.key} value={s.key} className="mt-0">
-                <div className={`${s.bg} ${s.text} rounded-3xl p-4 md:p-8 shadow-lg`}>
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className={`${s.accent} rounded-2xl w-14 h-14 flex items-center justify-center shrink-0`}>
-                      <s.icon className="h-7 w-7" />
-                    </div>
-
-                    <div>
-                      <h3 className="text-2xl font-semibold">
-                        {s.name} табір
-                      </h3>
-                      <p className="text-base opacity-95">
-                        {s.desc}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Особливості */}
-                    <div className={`${s.accent} rounded-2xl p-4`}>
-                      <h4 className="font-semibold text-lg mb-3 flex items-center gap-2">
-                        <Star className="h-5 w-5" /> Особливості
-                      </h4>
-
-                      <ul className="space-y-2">
-                        {s.features.map((f) => (
-                          <li key={f} className="flex items-start gap-2 text-sm opacity-95">
-                            <span className="shrink-0 mt-0.5">✓</span> {f}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    {/* Галерея */}
-                    <div className={`${s.accent} rounded-2xl p-4`}>
-                      <h4 className="font-semibold text-lg mb-3 flex items-center gap-2">
-                        <Sparkles className="h-5 w-5" /> Галерея
-                      </h4>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        {s.gallery.map((src, n) => (
-                          <button
-                            key={`${s.key}-${n}`}
-                            type="button"
-                            onClick={() => openSeasonLightbox(`${s.name} табір`, s.gallery, n)}
-                            className="group aspect-[4/3] rounded-2xl overflow-hidden bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/80"
-                            aria-label={`Відкрити фото ${n + 1}: ${s.name} табір`}
-                          >
-                            <ResponsiveImage
-                              src={src}
-                              sizes="(min-width: 1024px) 240px, 140px"
-                              alt={`${s.name} — фото ${n + 1}`}
-                              className="w-full h-full object-contain"
-                              loading="lazy"
-                              decoding="async"
-                            />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </TabsContent>
-            ))}
-          </Tabs>
-        </div>
-      </section>
-
-      {/* Reviews */}
-      <section className="section-art py-14 md:py-12 md:py-20 bg-ufo-cream">
-        <SectionDecor tone="blue" side="left" />
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <AnimatedSection className="text-center mb-10 md:mb-14">
-            <h2 className="text-3xl md:text-4xl font-semibold text-foreground">
-              Відгуки <span className="text-ufo-pink">батьків</span>
-            </h2>
-          </AnimatedSection>
-
-          {/* Mobile: horizontal swipe carousel with CTA at end */}
-          <div className="md:hidden flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-4 px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {reviews.map((r) => (
-              <div key={r.name} className="snap-center shrink-0 w-[85%]">
-                <div className="rounded-3xl bg-card border-2 border-border p-5 shadow-md h-full">
-                  <div className="flex gap-1 mb-3">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <Star key={s} className="h-4 w-4 fill-ufo-yellow text-ufo-yellow" />
-                    ))}
-                  </div>
-                  <p className="text-sm text-muted-foreground italic">"{r.text}"</p>
-                  <p className="mt-4 text-sm font-semibold text-foreground">— {r.name}</p>
-                </div>
-              </div>
-            ))}
-            {/* Final CTA card */}
-            <div className="snap-center shrink-0 w-[85%]">
-              {/* TODO: swap Link `to` to a dedicated review-submission page if one is added */}
-              <div className="rounded-3xl bg-ufo-yellow border-2 border-ufo-yellow p-5 shadow-md h-full flex flex-col">
-                <div className="text-3xl mb-2" aria-hidden>❤️</div>
-                <h3 className="text-lg font-semibold text-primary">Додайте свій відгук ❤️</h3>
-                <p className="mt-2 text-sm text-primary/80 flex-1">
-                  Ми будемо дуже вдячні, якщо ви поділитеся своїми враженнями про UFO STEAM HUB.
-                </p>
-                <Link
-                  to="/contacts"
-                  className="button-volume mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-md"
-                  aria-label="Залишити відгук — перейти до контактів"
-                >
-                  Залишити відгук <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
             </div>
           </div>
-          <p className="md:hidden -mt-2 text-center text-xs text-muted-foreground">Гортайте вбік →</p>
+        </section>
 
-          {/* Desktop grid unchanged */}
-          <div className="hidden md:grid grid-cols-3 gap-6">
-            {reviews.map((r, i) => (
-              <AnimatedSection key={r.name} delay={i * 0.1}>
-                <div className="rounded-3xl bg-card border-2 border-border p-6 shadow-md hover:shadow-lg transition-shadow h-full">
-                  <div className="flex gap-1 mb-3">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <Star key={s} className="h-4 w-4 fill-ufo-yellow text-ufo-yellow" />
-                    ))}
-                  </div>
-                  <p className="text-sm text-muted-foreground italic">"{r.text}"</p>
-                  <p className="mt-4 text-sm font-semibold text-foreground">— {r.name}</p>
-                </div>
-              </AnimatedSection>
-            ))}
-          </div>
-        </div>
-      </section>
+        <section className="section-art py-12 md:py-20 bg-background" aria-labelledby="camp-atmosphere">
+          <SectionDecor tone="rose" side="right" />
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <AnimatedSection className="text-center mb-8">
+              <h2 id="camp-atmosphere" className="text-3xl md:text-4xl font-semibold text-foreground">
+                Атмосфера наших <span className="text-ufo-green">таборів</span>
+              </h2>
+            </AnimatedSection>
 
-      <Dialog open={!!seasonLightbox} onOpenChange={(open) => !open && setSeasonLightbox(null)}>
-        <DialogContent className="max-w-5xl rounded-3xl p-3 sm:p-5 max-h-[90vh] overflow-y-auto">
-          {seasonLightbox && (
-            <div className="space-y-3 md:space-y-4">
-              {/* Story-style progress indicators */}
-              {seasonLightbox.images.length > 1 && (
-                <div className="flex gap-1" aria-hidden>
-                  {seasonLightbox.images.map((_, n) => (
-                    <span
-                      key={n}
-                      className={`h-1 flex-1 rounded-full transition-colors ${
-                        n === seasonLightbox.index
-                          ? "bg-primary"
-                          : n < seasonLightbox.index
-                            ? "bg-primary/60"
-                            : "bg-primary/15"
-                      }`}
+            <div className="mx-auto grid max-w-lg grid-cols-4 gap-2 sm:gap-5">
+              {seasons.map((season) => (
+                <button
+                  key={season.key}
+                  type="button"
+                  aria-haspopup="dialog"
+                  className="flex min-w-0 flex-col items-center gap-2 rounded-xl text-xs font-semibold text-foreground outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary sm:text-sm"
+                  onClick={(event) => {
+                    storyTrigger.current = event.currentTarget;
+                    setStory({ season, index: 0 });
+                  }}
+                >
+                  <span className={`aspect-square w-full rounded-full p-[3px] ${season.bg}`}>
+                    <ResponsiveImage
+                      src={season.gallery[0]}
+                      sizes="(min-width: 640px) 108px, 22vw"
+                      alt=""
+                      className="size-full rounded-full border-2 border-background object-cover"
                     />
-                  ))}
-                </div>
-              )}
+                  </span>
+                  {season.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
 
-              <DialogTitle className="text-center text-base md:text-lg font-semibold text-foreground">
-                {seasonLightbox.title}
-                <span className="ml-2 text-muted-foreground font-normal">
-                  {seasonLightbox.index + 1} / {seasonLightbox.images.length}
-                </span>
+        {/* Reviews */}
+        <section className="section-art py-14 md:py-12 md:py-20 bg-ufo-cream">
+          <SectionDecor tone="blue" side="left" />
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <AnimatedSection className="text-center mb-10 md:mb-14">
+              <h2 className="text-3xl md:text-4xl font-semibold text-foreground">
+                Відгуки <span className="text-ufo-pink">батьків</span>
+              </h2>
+            </AnimatedSection>
+
+            {/* Mobile: horizontal swipe carousel with CTA at end */}
+            <div className="md:hidden flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-4 px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {reviews.map((r) => (
+                <div key={r.name} className="snap-center shrink-0 w-[85%]">
+                  <div className="rounded-3xl bg-card border-2 border-border p-5 shadow-md h-full">
+                    <div className="flex gap-1 mb-3">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star key={s} className="h-4 w-4 fill-ufo-yellow text-ufo-yellow" />
+                      ))}
+                    </div>
+                    <p className="text-sm text-muted-foreground italic">"{r.text}"</p>
+                    <p className="mt-4 text-sm font-semibold text-foreground">— {r.name}</p>
+                  </div>
+                </div>
+              ))}
+              {/* Final CTA card */}
+              <div className="snap-center shrink-0 w-[85%]">
+                {/* TODO: swap Link `to` to a dedicated review-submission page if one is added */}
+                <div className="rounded-3xl bg-ufo-yellow border-2 border-ufo-yellow p-5 shadow-md h-full flex flex-col">
+                  <div className="text-3xl mb-2" aria-hidden>❤️</div>
+                  <h3 className="text-lg font-semibold text-primary">Додайте свій відгук ❤️</h3>
+                  <p className="mt-2 text-sm text-primary/80 flex-1">
+                    Ми будемо дуже вдячні, якщо ви поділитеся своїми враженнями про UFO STEAM HUB.
+                  </p>
+                  <Link
+                    to="/contacts"
+                    className="button-volume mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-md"
+                    aria-label="Залишити відгук — перейти до контактів"
+                  >
+                    Залишити відгук <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+            <p className="md:hidden -mt-2 text-center text-xs text-muted-foreground">Гортайте вбік →</p>
+
+            {/* Desktop grid unchanged */}
+            <div className="hidden md:grid grid-cols-3 gap-6">
+              {reviews.map((r, i) => (
+                <AnimatedSection key={r.name} delay={i * 0.1}>
+                  <div className="rounded-3xl bg-card border-2 border-border p-6 shadow-md hover:shadow-lg transition-shadow h-full">
+                    <div className="flex gap-1 mb-3">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star key={s} className="h-4 w-4 fill-ufo-yellow text-ufo-yellow" />
+                      ))}
+                    </div>
+                    <p className="text-sm text-muted-foreground italic">"{r.text}"</p>
+                    <p className="mt-4 text-sm font-semibold text-foreground">— {r.name}</p>
+                  </div>
+                </AnimatedSection>
+              ))}
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <Dialog open={!!story} onOpenChange={(open) => !open && setStory(null)}>
+        <DialogContent
+          className="max-w-md gap-2 overflow-y-auto rounded-3xl border-white/15 bg-slate-950 p-3 text-white max-h-[94svh] sm:rounded-3xl sm:p-4"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            storyTrigger.current?.focus();
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+              event.preventDefault();
+              moveStory(event.key === "ArrowLeft" ? -1 : 1);
+            }
+          }}
+        >
+          {story && (
+            <>
+              <div className="flex gap-1.5 pr-12" aria-hidden="true">
+                {[...story.season.gallery, "details"].map((slide, index) => (
+                  <span
+                    key={slide}
+                    className={`h-1 flex-1 rounded-full ${index <= story.index ? "bg-white" : "bg-white/30"}`}
+                  />
+                ))}
+              </div>
+              <DialogTitle className="flex min-h-9 items-center gap-2 pr-12 text-base text-white">
+                <story.season.icon className="size-5 shrink-0" aria-hidden="true" />
+                {story.season.name} табір
               </DialogTitle>
+              <DialogDescription className="sr-only">
+                Переглядайте історію стрілками або гортайте фото вбік.
+              </DialogDescription>
 
               <div
-                className="relative overflow-hidden rounded-2xl bg-black/5 touch-pan-y select-none"
-                onTouchStart={(e) => {
-                  touchStartX.current = e.touches[0].clientX;
+                className="relative flex h-[min(65svh,32rem)] touch-pan-y select-none items-center overflow-hidden rounded-2xl bg-slate-900"
+                onTouchStart={(event) => {
+                  touchStartX.current = event.touches[0].clientX;
                 }}
-                onTouchEnd={(e) => {
-                  if (touchStartX.current == null) return;
-                  const dx = e.changedTouches[0].clientX - touchStartX.current;
-                  if (Math.abs(dx) > 40) {
-                    if (dx < 0) showNextSeasonPhoto();
-                    else showPrevSeasonPhoto();
-                  }
+                onTouchCancel={() => { touchStartX.current = null; }}
+                onTouchEnd={(event) => {
+                  if (touchStartX.current === null) return;
+                  const distance = event.changedTouches[0].clientX - touchStartX.current;
                   touchStartX.current = null;
+                  if (Math.abs(distance) > 40) moveStory(distance < 0 ? 1 : -1);
                 }}
               >
-                <ResponsiveImage
-                  src={seasonLightbox.images[seasonLightbox.index]}
-                  alt={`${seasonLightbox.title} фото ${seasonLightbox.index + 1}`}
-                  className="max-h-[65vh] md:max-h-[70vh] w-full object-contain"
-                  loading="eager"
-                  draggable={false}
-                />
-
-                {seasonLightbox.images.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={showPrevSeasonPhoto}
-                      className="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 rounded-lg bg-white/90 px-4 py-3 text-xl font-bold text-primary shadow-md hover:bg-white"
-                      aria-label="Попереднє фото"
-                    >
-                      ‹
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={showNextSeasonPhoto}
-                      className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 rounded-lg bg-white/90 px-4 py-3 text-xl font-bold text-primary shadow-md hover:bg-white"
-                      aria-label="Наступне фото"
-                    >
-                      ›
-                    </button>
-                  </>
+                {story.index < story.season.gallery.length ? (
+                  <ResponsiveImage
+                    src={story.season.gallery[story.index]}
+                    alt={`Фото ${story.index + 1} з табору`}
+                    sizes="(min-width: 480px) 416px, 90vw"
+                    className="size-full object-contain"
+                    loading="eager"
+                    draggable={false}
+                  />
+                ) : (
+                  <div className="max-h-full w-full overflow-y-auto px-14 py-5">
+                    <h3 className="text-lg font-semibold">Особливості табору</h3>
+                    <p className="mt-2 text-sm text-white/90">{story.season.desc}</p>
+                    <ul className="mt-3 list-disc space-y-2 pl-4 text-sm text-white/90">
+                      {story.season.features.map((feature) => <li key={feature}>{feature}</li>)}
+                    </ul>
+                  </div>
                 )}
+                <button
+                  type="button"
+                  className="absolute left-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/70 text-white hover:bg-black focus-visible:outline-2"
+                  onClick={() => moveStory(-1)}
+                  aria-label="Попередній слайд"
+                >
+                  <ChevronLeft className="size-5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="absolute right-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/70 text-white hover:bg-black focus-visible:outline-2"
+                  onClick={() => moveStory(1)}
+                  aria-label="Наступний слайд"
+                >
+                  <ChevronRight className="size-5" aria-hidden="true" />
+                </button>
               </div>
-
-              {seasonLightbox.images.length > 1 && (
-                <p className="md:hidden text-center text-xs text-muted-foreground">
-                  Гортайте вбік для перегляду →
-                </p>
-              )}
-
-              {seasonLightbox.images.length > 1 && (
-                <div className="hidden md:flex gap-2 overflow-x-auto pb-1">
-                  {seasonLightbox.images.map((src, n) => (
-                    <button
-                      key={`${src}-${n}`}
-                      type="button"
-                      onClick={() =>
-                        setSeasonLightbox((current) =>
-                          current ? { ...current, index: n } : current
-                        )
-                      }
-                      className={`h-16 w-24 shrink-0 overflow-hidden rounded-xl border-2 ${
-                        seasonLightbox.index === n ? "border-primary" : "border-transparent"
-                      }`}
-                      aria-label={`Показати фото ${n + 1}`}
-                    >
-                      <ResponsiveImage
-                        src={src}
-                        alt={`${seasonLightbox.title} мініатюра ${n + 1}`}
-                        className="h-full w-full object-contain"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+              <p className="text-center text-xs text-white/75" role="status">
+                {story.index + 1} / {story.season.gallery.length + 1}
+              </p>
+            </>
           )}
         </DialogContent>
       </Dialog>

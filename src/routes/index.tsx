@@ -1,3 +1,4 @@
+import { Snowfall } from "@/components/Snowfall";
 import { SteamGears } from "@/components/SteamGears";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarDays, MapPin, Phone, Users, ShieldCheck, Lightbulb, Brain } from "lucide-react";
@@ -32,27 +33,14 @@ const benefits = [
   { icon: Lightbulb, title: "STEAM-підхід", text: "Наука, технології, інженерія, мистецтво й математика — через досліди та власні проєкти." },
   { icon: Brain, title: "Навички майбутнього", text: "Критичне мислення, креативність та командна робота." },
 ];
-const snowflakePositions = [3, 7, 12, 18, 24, 30, 36, 42, 49, 55, 61, 68, 74, 80, 86, 91, 96];
 const prices = courses.map((course) => Number(course.price.match(/\d+/)?.[0]));
-
-function HomeSnow({ light = false }: { light?: boolean }) {
-  return (
-    <div className={light ? "home-snow home-snow--light" : "home-snow"} aria-hidden="true">
-      {snowflakePositions.map((position, index) => (
-        <span key={position} style={{ left: `${position}%`, animationDelay: `${index * -1.75}s` }}>
-          ❄︎
-        </span>
-      ))}
-    </div>
-  );
-}
 
 function HomePage() {
   return (
     <>
       <section className="home-hero parent-hero section-art">
         <SectionDecor tone="sun" />
-        <HomeSnow />
+        <Snowfall />
         <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 md:grid-cols-2 md:gap-10 sm:px-6">
           <div className="text-center">
             <p className="mb-3 text-xs font-bold uppercase tracking-wider text-white/85">UFO STEAM HUB · Кременчук</p>
@@ -71,7 +59,7 @@ function HomePage() {
         </div>
       </section>
       <div className="home-snow-content">
-        <HomeSnow light />
+        <Snowfall light />
         <nav aria-label="Батькам: швидкий доступ" className="parent-shortcuts mx-auto grid max-w-6xl grid-cols-3 gap-2 px-4 sm:px-6">
           <Link to="/courses"><span>Наші курси</span><ArrowRight className="h-4 w-4" /></Link>
           <Link to="/schedule"><span>Розклад</span><CalendarDays className="h-4 w-4" /></Link>
