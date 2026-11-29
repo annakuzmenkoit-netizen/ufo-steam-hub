@@ -153,6 +153,7 @@ export function summaryRows(ctx: RegistrationContext): { label: string; value: s
     ["Час", ctx.time],
     ["Вік", ctx.age],
     ["Викладач", ctx.teacher],
+    ["Умови участі", ["camp", "winter_event", "family_trip"].includes(ctx.registrationType) ? ctx.additionalInfo : undefined],
   ];
   return rows
     .filter(([, v]) => (v ?? "").trim().length > 0)

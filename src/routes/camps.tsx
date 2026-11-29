@@ -532,53 +532,34 @@ function CampsPage() {
             </h2>
             <div className="mx-auto grid max-w-xl gap-4 md:max-w-none md:grid-cols-2 xl:grid-cols-3">
               {winterEvents.map(({ title, registrationType, date, time, age, details, price, poster }) => (
-                <article key={title} className="camp-winter-event flex min-w-0 flex-col gap-3 rounded-[1.75rem] border p-4 sm:p-5">
-                  <header className="grid grid-cols-[minmax(0,1fr)_minmax(0,38%)] items-start gap-3">
-                    <div className="space-y-2.5">
-                      {date && (
-                        <p className="winter-workshops__date inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold">
-                          <CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />
-                          {date}
-                        </p>
-                      )}
-                      <h3 className="text-xl font-bold leading-tight text-primary sm:text-2xl">{title}</h3>
-                      {age && <p className="font-semibold leading-snug">{age}</p>}
-                      {time && <p className="text-sm font-semibold">{time}</p>}
-                    </div>
-                    <img
-                      src={poster}
-                      alt={`Афіша події «${title}»`}
-                      width={480}
-                      height={600}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-auto w-full rounded-xl"
-                    />
-                  </header>
-                  {details.length > 0 && (
-                    <div className="space-y-2 text-sm leading-relaxed sm:text-base">
-                      {details.map((detail) => <p key={detail}>{detail}</p>)}
-                    </div>
-                  )}
-                  <div className="mt-auto grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-white/70 pt-3">
-                    <p className="text-base font-bold leading-snug text-primary sm:text-lg">{price}</p>
-                    <button
-                      type="button"
-                      className="parent-button winter-workshops__button px-4 sm:px-6"
-                      aria-label={`Записатися: ${title}`}
-                      onClick={() => openRegistration({
-                        registrationType,
-                        sourcePage: "Табори — зимові події",
-                        eventName: title,
-                        date,
-                        time,
-                        age,
-                        additionalInfo: [price, ...details].join("\n"),
-                      })}
-                    >
-                      Записатися
-                    </button>
-                  </div>
+                <article key={title} className="camp-winter-event flex min-w-0 flex-col items-center gap-3">
+                  <h3 className="sr-only">{title}</h3>
+                  <p className="sr-only">{[date, time, age, ...details, price].filter(Boolean).join(" · ")}</p>
+                  <img
+                    src={poster}
+                    alt=""
+                    width={800}
+                    height={1000}
+                    loading="lazy"
+                    decoding="async"
+                    className="block h-auto w-full rounded-3xl"
+                  />
+                  <button
+                    type="button"
+                    className="parent-button winter-workshops__button w-full max-w-64 px-6"
+                    aria-label={`Записатися: ${title}`}
+                    onClick={() => openRegistration({
+                      registrationType,
+                      sourcePage: "Табори — зимові події",
+                      eventName: title,
+                      date,
+                      time,
+                      age,
+                      additionalInfo: [price, ...details].join("\n"),
+                    })}
+                  >
+                    Записатися
+                  </button>
                 </article>
               ))}
             </div>

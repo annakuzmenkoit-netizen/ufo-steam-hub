@@ -253,7 +253,7 @@ export function RegistrationModal() {
                     {rows.map((row) => (
                       <div key={row.label} className="grid grid-cols-[auto_1fr] gap-3 text-sm">
                         <dt className="text-muted-foreground">{row.label}</dt>
-                        <dd className="min-w-0 break-words font-medium">{row.value}</dd>
+                        <dd className="min-w-0 whitespace-pre-line break-words font-medium">{row.value}</dd>
                       </div>
                     ))}
                   </dl>

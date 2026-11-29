@@ -1302,11 +1302,8 @@ button.camp-story-trigger:not(:disabled, [aria-disabled="true"]) {
   box-shadow: none;
 }
 
-.camp-winter-event {
-  background-color: #dce2fa;
-  border-color: #c1caf1;
-  color: #263752;
-  box-shadow: 0 8px 22px rgb(28 59 92 / 0.08);
+.camp-winter-event .winter-workshops__button {
+  flex: none;
 }
 
 .camp-story-progress {
