@@ -1303,12 +1303,10 @@ button.camp-story-trigger:not(:disabled, [aria-disabled="true"]) {
 }
 
 .camp-winter-event {
-  background-color: #253f91;
-  color: white;
-}
-
-.camp-winter-event:nth-child(even) {
-  background-color: #1c5948;
+  background-color: #dce2fa;
+  border-color: #c1caf1;
+  color: #263752;
+  box-shadow: 0 8px 22px rgb(28 59 92 / 0.08);
 }
 
 .camp-story-progress {

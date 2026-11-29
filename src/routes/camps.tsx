@@ -526,9 +526,9 @@ function CampsPage() {
             <h2 id="camp-winter-events" className="mb-6 text-center text-3xl font-semibold md:mb-10 md:text-4xl">
               Зимові <span className="text-primary">події</span>
             </h2>
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="mx-auto grid max-w-xl gap-4 md:max-w-none md:grid-cols-2 xl:grid-cols-3">
               {winterEvents.map(({ title, registrationType, date, time, age, details, price, icon: Icon }) => (
-                <article key={title} className="camp-winter-event flex flex-col gap-4 rounded-3xl p-5 lg:p-6">
+                <article key={title} className="camp-winter-event flex min-w-0 flex-col gap-3 rounded-[1.75rem] border p-4 sm:p-5">
                   <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                     <div className="space-y-2.5">
                       {date && (
@@ -537,23 +537,24 @@ function CampsPage() {
                           {date}
                         </p>
                       )}
-                      <h3 className="text-xl font-bold leading-tight lg:text-2xl">{title}</h3>
+                      <h3 className="text-xl font-bold leading-tight text-primary sm:text-2xl">{title}</h3>
+                      {age && <p className="font-semibold leading-snug">{age}</p>}
+                      {time && <p className="text-sm font-semibold">{time}</p>}
                     </div>
-                    <span className="grid size-11 place-items-center rounded-2xl bg-white/15 text-white" aria-hidden="true">
+                    <span className="grid size-11 place-items-center text-primary/50" aria-hidden="true">
                       <Icon className="size-6" />
                     </span>
                   </header>
-                  <div className="space-y-2 text-sm leading-relaxed">
-                    {(time || age) && (
-                      <p className="font-semibold">{[time, age].filter(Boolean).join(" · ")}</p>
-                    )}
-                    {details.map((detail) => <p key={detail} className="text-white/90">{detail}</p>)}
-                  </div>
-                  <div className="mt-auto grid gap-3 border-t border-white/25 pt-4">
-                    <p className="text-base font-bold">{price}</p>
+                  {details.length > 0 && (
+                    <div className="space-y-2 text-sm leading-relaxed sm:text-base">
+                      {details.map((detail) => <p key={detail}>{detail}</p>)}
+                    </div>
+                  )}
+                  <div className="mt-auto grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-white/70 pt-3">
+                    <p className="text-base font-bold leading-snug text-primary sm:text-lg">{price}</p>
                     <button
                       type="button"
-                      className="parent-button winter-workshops__button w-full"
+                      className="parent-button winter-workshops__button px-4 sm:px-6"
                       aria-label={`Записатися: ${title}`}
                       onClick={() => openRegistration({
                         registrationType,
@@ -565,7 +566,7 @@ function CampsPage() {
                         additionalInfo: [price, ...details].join("\n"),
                       })}
                     >
-                      Записатися <ArrowRight className="size-4" aria-hidden="true" />
+                      Записатися
                     </button>
                   </div>
                 </article>
