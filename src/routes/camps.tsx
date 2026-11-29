@@ -526,6 +526,46 @@ function CampsPage() {
         </section>
 
 
+        <section className="section-art py-12 md:py-20 bg-background" aria-labelledby="camp-atmosphere">
+          <SectionDecor tone="rose" side="right" />
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <AnimatedSection className="text-center mb-8">
+              <h2 id="camp-atmosphere" className="text-3xl md:text-4xl font-semibold text-foreground">
+                Атмосфера наших <span className="text-ufo-green">таборів</span>
+              </h2>
+            </AnimatedSection>
+
+            <div className="mx-auto grid max-w-lg grid-cols-4 gap-2 sm:gap-5">
+              {seasons.map((season) => (
+                <button
+                  key={season.key}
+                  type="button"
+                  aria-haspopup="dialog"
+                  className="camp-story-trigger flex min-w-0 flex-col items-center gap-2 rounded-xl text-xs font-semibold text-foreground outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary sm:text-sm"
+                  onClick={(event) => {
+                    storyTrigger.current = event.currentTarget;
+                    setStoryPaused(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+                    releaseStory();
+                    setStory({ season, index: 0 });
+                  }}
+                >
+                  <span className={`relative block aspect-square w-full overflow-hidden rounded-full ${season.bg}`}>
+                    <span className="absolute inset-[3px] overflow-hidden rounded-full border-2 border-background">
+                      <ResponsiveImage
+                        src={season.gallery[0]}
+                        sizes="(min-width: 640px) 108px, 22vw"
+                        alt=""
+                        className="block size-full object-cover"
+                      />
+                    </span>
+                  </span>
+                  {season.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className="section-art bg-background py-12 md:py-20" aria-labelledby="camp-winter-events">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <h2 id="camp-winter-events" className="mb-6 text-center text-3xl font-semibold md:mb-10 md:text-4xl">
@@ -581,46 +621,6 @@ function CampsPage() {
                     </div>
                   </details>
                 </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section-art py-12 md:py-20 bg-background" aria-labelledby="camp-atmosphere">
-          <SectionDecor tone="rose" side="right" />
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <AnimatedSection className="text-center mb-8">
-              <h2 id="camp-atmosphere" className="text-3xl md:text-4xl font-semibold text-foreground">
-                Атмосфера наших <span className="text-ufo-green">таборів</span>
-              </h2>
-            </AnimatedSection>
-
-            <div className="mx-auto grid max-w-lg grid-cols-4 gap-2 sm:gap-5">
-              {seasons.map((season) => (
-                <button
-                  key={season.key}
-                  type="button"
-                  aria-haspopup="dialog"
-                  className="camp-story-trigger flex min-w-0 flex-col items-center gap-2 rounded-xl text-xs font-semibold text-foreground outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary sm:text-sm"
-                  onClick={(event) => {
-                    storyTrigger.current = event.currentTarget;
-                    setStoryPaused(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-                    releaseStory();
-                    setStory({ season, index: 0 });
-                  }}
-                >
-                  <span className={`relative block aspect-square w-full overflow-hidden rounded-full ${season.bg}`}>
-                    <span className="absolute inset-[3px] overflow-hidden rounded-full border-2 border-background">
-                      <ResponsiveImage
-                        src={season.gallery[0]}
-                        sizes="(min-width: 640px) 108px, 22vw"
-                        alt=""
-                        className="block size-full object-cover"
-                      />
-                    </span>
-                  </span>
-                  {season.name}
-                </button>
               ))}
             </div>
           </div>
