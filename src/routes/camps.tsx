@@ -52,7 +52,7 @@ const winterEvents: {
   age?: string;
   details: string[];
   price: string;
-  accent: string;
+  icon: typeof Snowflake;
 }[] = [
   {
     title: "Передноворічний двіж",
@@ -62,7 +62,7 @@ const winterEvents: {
     age: "Для підлітків 11+ років",
     details: [],
     price: "1 000 грн",
-    accent: "bg-ufo-pink",
+    icon: Sparkles,
   },
   {
     title: "Табір «Світло в тобі»",
@@ -70,7 +70,7 @@ const winterEvents: {
     age: "Для дітей 7–12 років",
     details: ["Театр Комедії МО", "Раннє бронювання 28 грудня — 2 800 грн.", "Харчування оплачується окремо. Доставка з «Роккави»."],
     price: "3 000 грн",
-    accent: "bg-ufo-blue",
+    icon: Snowflake,
   },
   {
     title: "Полтавська хода звіздарів",
@@ -82,7 +82,7 @@ const winterEvents: {
       "Їдемо орендованим автобусом.",
     ],
     price: "900 грн за дорослого · 700 грн за дитину до 12 років",
-    accent: "bg-ufo-green",
+    icon: Star,
   },
 ];
 
@@ -527,23 +527,33 @@ function CampsPage() {
               Зимові <span className="text-primary">події</span>
             </h2>
             <div className="grid gap-4 md:grid-cols-3">
-              {winterEvents.map(({ title, registrationType, date, time, age, details, price, accent }) => (
-                <article key={title} className="flex flex-col overflow-hidden rounded-3xl border border-border bg-card">
-                  <div className={`h-1.5 ${accent}`} aria-hidden="true" />
-                  <div className="flex flex-1 flex-col gap-3 p-5">
-                    {(date || time) && (
-                      <p className="flex items-center gap-2 text-sm font-semibold text-primary">
-                        <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
-                        {[date, time].filter(Boolean).join(" · ")}
-                      </p>
+              {winterEvents.map(({ title, registrationType, date, time, age, details, price, icon: Icon }) => (
+                <article key={title} className="camp-winter-event flex flex-col gap-4 rounded-3xl p-5 lg:p-6">
+                  <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+                    <div className="space-y-2.5">
+                      {date && (
+                        <p className="winter-workshops__date inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold">
+                          <CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />
+                          {date}
+                        </p>
+                      )}
+                      <h3 className="text-xl font-bold leading-tight lg:text-2xl">{title}</h3>
+                    </div>
+                    <span className="grid size-11 place-items-center rounded-2xl bg-white/15 text-white" aria-hidden="true">
+                      <Icon className="size-6" />
+                    </span>
+                  </header>
+                  <div className="space-y-2 text-sm leading-relaxed">
+                    {(time || age) && (
+                      <p className="font-semibold">{[time, age].filter(Boolean).join(" · ")}</p>
                     )}
-                    <h3 className="text-xl font-semibold">{title}</h3>
-                    {age && <p className="text-sm font-semibold text-primary">{age}</p>}
-                    {details.map((detail) => <p key={detail} className="text-sm leading-relaxed text-muted-foreground">{detail}</p>)}
-                    <p className="mt-auto pt-1 font-bold text-primary">{price}</p>
+                    {details.map((detail) => <p key={detail} className="text-white/90">{detail}</p>)}
+                  </div>
+                  <div className="mt-auto grid gap-3 border-t border-white/25 pt-4">
+                    <p className="text-base font-bold">{price}</p>
                     <button
                       type="button"
-                      className="parent-button w-full bg-primary text-white"
+                      className="parent-button winter-workshops__button w-full"
                       aria-label={`Записатися: ${title}`}
                       onClick={() => openRegistration({
                         registrationType,

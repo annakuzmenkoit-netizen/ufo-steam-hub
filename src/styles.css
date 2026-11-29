@@ -1302,6 +1302,15 @@ button.camp-story-trigger:not(:disabled, [aria-disabled="true"]) {
   box-shadow: none;
 }
 
+.camp-winter-event {
+  background-color: #253f91;
+  color: white;
+}
+
+.camp-winter-event:nth-child(even) {
+  background-color: #1c5948;
+}
+
 .camp-story-progress {
   transform-origin: left;
   animation: camp-story-fill 5s linear both;
