@@ -639,23 +639,19 @@ function CampsPage() {
               </p>
             </AnimatedSection>
 
-            <div className="grid grid-cols-2 gap-3 max-md:-mx-4 max-md:snap-x max-md:snap-mandatory max-md:auto-cols-[min(80%,20rem)] max-md:grid-flow-col max-md:grid-cols-none max-md:overflow-x-auto max-md:scroll-px-4 max-md:px-4 max-md:pb-3 md:gap-4 lg:grid-cols-5">
-              {campRules.map((r, i) => (
-                <AnimatedSection key={r.title} delay={i * 0.05} className="max-md:snap-start">
-                  <div className={`rounded-2xl md:rounded-3xl bg-card border-2 ${r.accent} p-3 md:p-5 text-center shadow-sm hover:shadow-md md:hover:-translate-y-1 transition-all h-full`}>
-                    <div className={`${r.bg} rounded-xl md:rounded-2xl w-10 h-10 md:w-14 md:h-14 mx-auto flex items-center justify-center mb-2 md:mb-3`}>
-                      <r.icon className={`h-5 w-5 md:h-7 md:w-7 ${r.color}`} strokeWidth={1.75} />
-                    </div>
-                    <p className="text-xs md:text-sm font-semibold text-foreground">
-                      {r.title}
-                    </p>
-                    <p className="mt-1.5 md:mt-2 text-[11px] md:text-xs text-muted-foreground leading-relaxed">
-                      {r.subtitle}
-                    </p>
+            <ul className="grid gap-2 md:grid-cols-2 md:gap-4 lg:grid-cols-5">
+              {campRules.map((rule) => (
+                <li key={rule.title} className={`flex items-center gap-3 rounded-2xl border ${rule.accent} bg-card px-3 py-2 md:block md:rounded-3xl md:border-2 md:p-5 md:text-center md:shadow-sm md:transition-all md:hover:-translate-y-1 md:hover:shadow-md`}>
+                  <div className={`${rule.bg} flex size-8 shrink-0 items-center justify-center rounded-lg md:mx-auto md:mb-3 md:size-14 md:rounded-2xl`}>
+                    <rule.icon className={`size-4 md:size-7 ${rule.color}`} strokeWidth={1.75} aria-hidden="true" />
                   </div>
-                </AnimatedSection>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground">{rule.title}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground md:mt-2">{rule.subtitle}</p>
+                  </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
 
