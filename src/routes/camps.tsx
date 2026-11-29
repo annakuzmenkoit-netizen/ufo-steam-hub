@@ -526,7 +526,7 @@ function CampsPage() {
         </section>
 
 
-        <section className="section-art py-12 md:py-20 bg-background" aria-labelledby="camp-atmosphere">
+        <section className="section-art bg-background pt-12 pb-4! md:pt-20 md:pb-6!" aria-labelledby="camp-atmosphere">
           <SectionDecor tone="rose" side="right" />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <AnimatedSection className="text-center mb-8">
@@ -566,7 +566,7 @@ function CampsPage() {
           </div>
         </section>
 
-        <section className="section-art bg-background py-12 md:py-20" aria-labelledby="camp-winter-events">
+        <section className="section-art bg-background pt-4! pb-12 md:pt-6! md:pb-20" aria-labelledby="camp-winter-events">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <h2 id="camp-winter-events" className="mb-6 text-center text-3xl font-semibold md:mb-10 md:text-4xl">
               Зимові <span className="text-primary">події</span>
