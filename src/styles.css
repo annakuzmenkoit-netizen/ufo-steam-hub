@@ -1301,3 +1301,13 @@ button.camp-story-trigger:not(:disabled, [aria-disabled="true"]) {
   background-image: none;
   box-shadow: none;
 }
+
+.camp-story-progress {
+  transform-origin: left;
+  animation: camp-story-fill 5s linear both;
+}
+
+@keyframes camp-story-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

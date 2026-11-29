@@ -6,7 +6,7 @@ import { AnimatedSection } from "@/components/AnimatedSection";
 import {
   CalendarDays, Star, Snowflake, Leaf, Sun, Flower2,
   Heart, Sparkles, Trees, Smartphone, Smile, ArrowRight,
-  ChevronLeft, ChevronRight, Users2, Lightbulb, Compass, Handshake, Target, Loader2, CheckCircle2,
+  ChevronLeft, ChevronRight, Pause, Play, Users2, Lightbulb, Compass, Handshake, Target, Loader2, CheckCircle2,
 } from "lucide-react";
 import { Snowfall } from "@/components/Snowfall";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -433,7 +433,14 @@ function CampsPage() {
 
   const [story, setStory] = useState<{ season: (typeof seasons)[number]; index: number } | null>(null);
   const storyTrigger = useRef<HTMLButtonElement | null>(null);
-  const touchStartX = useRef<number | null>(null);
+  const [storyPaused, setStoryPaused] = useState(false);
+  const [storyHeld, setStoryHeld] = useState(false);
+  const storyPress = useRef<{ x: number; time: number } | null>(null);
+
+  function releaseStory() {
+    storyPress.current = null;
+    setStoryHeld(false);
+  }
 
   function openCamp(camp: UpcomingCamp) {
     setSelectedCamp(camp);
@@ -443,8 +450,8 @@ function CampsPage() {
   function moveStory(direction: number) {
     setStory((current) => {
       if (!current) return current;
-      const count = current.season.gallery.length + 1;
-      return { ...current, index: (current.index + direction + count) % count };
+      const index = Math.max(0, current.index + direction);
+      return index >= current.season.gallery.length ? null : { ...current, index };
     });
   }
 
@@ -488,6 +495,8 @@ function CampsPage() {
                   className="camp-story-trigger flex min-w-0 flex-col items-center gap-2 rounded-xl text-xs font-semibold text-foreground outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary sm:text-sm"
                   onClick={(event) => {
                     storyTrigger.current = event.currentTarget;
+                    setStoryPaused(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+                    releaseStory();
                     setStory({ season, index: 0 });
                   }}
                 >
@@ -625,35 +634,60 @@ function CampsPage() {
           {story && (
             <>
               <div className="flex gap-1.5 pr-12" aria-hidden="true">
-                {[...story.season.gallery, "details"].map((slide, index) => (
-                  <span
-                    key={slide}
-                    className={`h-1 flex-1 rounded-full ${index <= story.index ? "bg-white" : "bg-white/30"}`}
-                  />
+                {story.season.gallery.map((slide, index) => (
+                  <span key={slide} className="h-1 flex-1 overflow-hidden rounded-full bg-white/30">
+                    {index < story.index && <span className="block size-full bg-white" />}
+                    {index === story.index && (
+                      <span
+                        className="camp-story-progress block size-full bg-white"
+                        style={{ animationPlayState: storyPaused || storyHeld ? "paused" : "running" }}
+                        onAnimationEnd={() => moveStory(1)}
+                      />
+                    )}
+                  </span>
                 ))}
               </div>
-              <DialogTitle className="flex min-h-9 items-center gap-2 pr-12 text-base text-white">
-                <story.season.icon className="size-5 shrink-0" aria-hidden="true" />
-                {story.season.name} табір
-              </DialogTitle>
+              <div className="flex items-center justify-between gap-2 pr-12">
+                <DialogTitle className="flex min-h-9 items-center gap-2 text-base text-white">
+                  <story.season.icon className="size-5 shrink-0" aria-hidden="true" />
+                  {story.season.name} табір
+                </DialogTitle>
+                <button
+                  type="button"
+                  className="grid size-9 shrink-0 place-items-center rounded-full text-white hover:bg-white/15 focus-visible:outline-2"
+                  aria-label={storyPaused ? "Відновити історію" : "Призупинити історію"}
+                  onClick={() => setStoryPaused((paused) => !paused)}
+                >
+                  {storyPaused ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
+                </button>
+              </div>
               <DialogDescription className="sr-only">
-                Переглядайте історію стрілками або гортайте фото вбік.
+                Фото змінюються автоматично. Торкніться краю фото або гортайте вбік. Затисніть фото для паузи.
               </DialogDescription>
 
-              <div
-                className="relative flex h-[min(65svh,32rem)] touch-pan-y select-none items-center overflow-hidden rounded-2xl bg-slate-900"
-                onTouchStart={(event) => {
-                  touchStartX.current = event.touches[0].clientX;
-                }}
-                onTouchCancel={() => { touchStartX.current = null; }}
-                onTouchEnd={(event) => {
-                  if (touchStartX.current === null) return;
-                  const distance = event.changedTouches[0].clientX - touchStartX.current;
-                  touchStartX.current = null;
-                  if (Math.abs(distance) > 40) moveStory(distance < 0 ? 1 : -1);
-                }}
-              >
-                {story.index < story.season.gallery.length ? (
+              <div className="relative overflow-hidden rounded-2xl bg-slate-900">
+                <div
+                  className="h-[min(60svh,30rem)] touch-pan-y select-none"
+                  onPointerDown={(event) => {
+                    if (!event.isPrimary || event.button !== 0) return;
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                    storyPress.current = { x: event.clientX, time: event.timeStamp };
+                    setStoryHeld(true);
+                  }}
+                  onPointerCancel={releaseStory}
+                  onLostPointerCapture={releaseStory}
+                  onPointerUp={(event) => {
+                    if (!event.isPrimary || !storyPress.current) return;
+                    const { x, time } = storyPress.current;
+                    const distance = event.clientX - x;
+                    const bounds = event.currentTarget.getBoundingClientRect();
+                    releaseStory();
+                    if (Math.abs(distance) > 40) moveStory(distance < 0 ? 1 : -1);
+                    else if (Math.abs(distance) < 12 && event.timeStamp - time < 350) {
+                      moveStory(x < bounds.left + bounds.width / 2 ? -1 : 1);
+                    }
+                  }}
+                >
                   <ResponsiveImage
                     src={story.season.gallery[story.index]}
                     alt={`Фото ${story.index + 1} з табору`}
@@ -662,15 +696,7 @@ function CampsPage() {
                     loading="eager"
                     draggable={false}
                   />
-                ) : (
-                  <div className="max-h-full w-full overflow-y-auto px-14 py-5">
-                    <h3 className="text-lg font-semibold">Особливості табору</h3>
-                    <p className="mt-2 text-sm text-white/90">{story.season.desc}</p>
-                    <ul className="mt-3 list-disc space-y-2 pl-4 text-sm text-white/90">
-                      {story.season.features.map((feature) => <li key={feature}>{feature}</li>)}
-                    </ul>
-                  </div>
-                )}
+                </div>
                 <button
                   type="button"
                   className="absolute left-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/70 text-white hover:bg-black focus-visible:outline-2"
@@ -688,9 +714,10 @@ function CampsPage() {
                   <ChevronRight className="size-5" aria-hidden="true" />
                 </button>
               </div>
-              <p className="text-center text-xs text-white/75" role="status">
-                {story.index + 1} / {story.season.gallery.length + 1}
-              </p>
+              <div className="rounded-xl bg-white/10 px-3 py-2.5 text-sm text-white" role="status">
+                <span className="sr-only">Фото {story.index + 1} з {story.season.gallery.length}. </span>
+                <p>{story.season.features[story.index]}</p>
+              </div>
             </>
           )}
         </DialogContent>
