@@ -95,27 +95,27 @@ const campRules = [
   {
     title: "Повага",
     subtitle: "Слухаємо одне одного, підтримуємо команду й дбайливо ставимося до кожної дитини.",
-    icon: Heart, bg: "bg-ufo-pink/10", color: "text-ufo-pink", accent: "border-ufo-pink",
+    icon: Heart, bg: "bg-ufo-pink/20", color: "text-ufo-pink", accent: "border-ufo-pink",
   },
   {
     title: "Самозарадність",
     subtitle: "Вчимося пробувати, питати, приймати рішення й поступово ставати впевненішими.",
-    icon: Sparkles, bg: "bg-ufo-blue/10", color: "text-primary", accent: "border-ufo-blue",
+    icon: Sparkles, bg: "bg-ufo-blue/20", color: "text-primary", accent: "border-ufo-blue",
   },
   {
     title: "Гуляємо щодня",
     subtitle: "Щодня маємо час для руху, свіжого повітря, ігор і перезавантаження.",
-    icon: Trees, bg: "bg-ufo-green/10", color: "text-ufo-green", accent: "border-ufo-green",
+    icon: Trees, bg: "bg-ufo-green/20", color: "text-ufo-green", accent: "border-ufo-green",
   },
   {
     title: "Без гаджетів",
     subtitle: "Замість екранів — живе спілкування, творчість, дослідження, командна робота й активності.",
-    icon: Smartphone, bg: "bg-ufo-yellow/30", color: "text-primary", accent: "border-ufo-yellow",
+    icon: Smartphone, bg: "bg-ufo-yellow/40", color: "text-primary", accent: "border-ufo-yellow",
   },
   {
     title: "Бу-бу-бу",
     subtitle: "Бурчати можна — ми всі іноді втомлюємося чи не в настрої. Але робимо це без образ, з повагою до інших і з готовністю повернутися до пригод.",
-    icon: Smile, bg: "bg-ufo-pink/10", color: "text-ufo-pink", accent: "border-ufo-pink",
+    icon: Smile, bg: "bg-ufo-pink/20", color: "text-ufo-pink", accent: "border-ufo-pink",
   },
 ];
 
@@ -641,8 +641,8 @@ function CampsPage() {
 
             <ul className="grid gap-2 md:grid-cols-2 md:gap-4 lg:grid-cols-5">
               {campRules.map((rule) => (
-                <li key={rule.title} className={`flex items-center gap-3 rounded-2xl border ${rule.accent} bg-card px-3 py-2 md:block md:rounded-3xl md:border-2 md:p-5 md:text-center md:shadow-sm md:transition-all md:hover:-translate-y-1 md:hover:shadow-md`}>
-                  <div className={`${rule.bg} flex size-8 shrink-0 items-center justify-center rounded-lg md:mx-auto md:mb-3 md:size-14 md:rounded-2xl`}>
+                <li key={rule.title} className={`flex items-center gap-3 rounded-2xl border ${rule.accent} ${rule.bg} px-3 py-2 md:block md:rounded-3xl md:border-2 md:p-5 md:text-center md:shadow-sm md:transition-all md:hover:-translate-y-1 md:hover:shadow-md`}>
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-card/75 md:mx-auto md:mb-3 md:size-14 md:rounded-2xl">
                     <rule.icon className={`size-4 md:size-7 ${rule.color}`} strokeWidth={1.75} aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
