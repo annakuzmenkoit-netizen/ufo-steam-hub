@@ -65,7 +65,7 @@ const winterEvents: {
     date: "27 грудня",
     description: "Сімейна подорож до традицій Різдва. Готуємо звізди та вирушаємо з Кременчука до Полтави, щоб стати частиною різдвяного дійства!",
     details: ["Їдемо орендованим автобусом."],
-    price: "900 грн за дорослого · 700 грн за дитину до 12 років",
+    price: "900 грн за дорослого\n700 грн за дитину до 12 років",
     poster: poltavaPoster,
   },
   {
@@ -601,7 +601,7 @@ function CampsPage() {
                           ))}
                         </ul>
                       </div>
-                      <p><strong className="text-primary">Вартість:</strong> {price}</p>
+                      <p className="whitespace-pre-line"><strong className="text-primary">Вартість:</strong> {price}</p>
                       <button
                         type="button"
                         className="parent-button winter-workshops__button w-full px-6"
