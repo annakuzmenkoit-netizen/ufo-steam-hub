@@ -1,4 +1,6 @@
 import { SectionDecor } from "@/components/SectionDecor";
+import { openRegistration } from "@/components/RegistrationModal";
+import type { RegistrationContext } from "@/lib/registration-context";
 import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
@@ -41,6 +43,48 @@ type UpcomingCamp = {
   program: { day: string; text: string }[];
 };
 
+
+const winterEvents: {
+  title: string;
+  registrationType: RegistrationContext["registrationType"];
+  date?: string;
+  time?: string;
+  age?: string;
+  details: string[];
+  price: string;
+  accent: string;
+}[] = [
+  {
+    title: "Передноворічний двіж",
+    registrationType: "winter_event",
+    date: "28–29 грудня",
+    time: "14:00–17:00",
+    age: "Для підлітків 11+ років",
+    details: [],
+    price: "1 000 грн",
+    accent: "bg-ufo-pink",
+  },
+  {
+    title: "Табір «Світло в тобі»",
+    registrationType: "camp",
+    age: "Для дітей 7–12 років",
+    details: ["Театр Комедії МО", "Раннє бронювання 28 грудня — 2 800 грн.", "Харчування оплачується окремо. Доставка з «Роккави»."],
+    price: "3 000 грн",
+    accent: "bg-ufo-blue",
+  },
+  {
+    title: "Полтавська хода звіздарів",
+    registrationType: "family_trip",
+    date: "27 грудня",
+    details: [
+      "Сімейна подорож до традицій Різдва",
+      "Готуємо звізди та вирушаємо з Кременчука до Полтави, щоб стати частиною різдвяного дійства!",
+      "Їдемо орендованим автобусом.",
+    ],
+    price: "1 500 грн за двох + 720 грн за кожного додаткового члена родини",
+    accent: "bg-ufo-green",
+  },
+];
 
 const campRules = [
   {
@@ -476,6 +520,49 @@ function CampsPage() {
           </AnimatedSection>
         </section>
 
+
+        <section className="section-art bg-background py-12 md:py-20" aria-labelledby="camp-winter-events">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <h2 id="camp-winter-events" className="mb-6 text-center text-3xl font-semibold md:mb-10 md:text-4xl">
+              Зимові <span className="text-primary">події</span>
+            </h2>
+            <div className="grid gap-4 md:grid-cols-3">
+              {winterEvents.map(({ title, registrationType, date, time, age, details, price, accent }) => (
+                <article key={title} className="flex flex-col overflow-hidden rounded-3xl border border-border bg-card">
+                  <div className={`h-1.5 ${accent}`} aria-hidden="true" />
+                  <div className="flex flex-1 flex-col gap-3 p-5">
+                    {(date || time) && (
+                      <p className="flex items-center gap-2 text-sm font-semibold text-primary">
+                        <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
+                        {[date, time].filter(Boolean).join(" · ")}
+                      </p>
+                    )}
+                    <h3 className="text-xl font-semibold">{title}</h3>
+                    {age && <p className="text-sm font-semibold text-primary">{age}</p>}
+                    {details.map((detail) => <p key={detail} className="text-sm leading-relaxed text-muted-foreground">{detail}</p>)}
+                    <p className="mt-auto pt-1 font-bold text-primary">{price}</p>
+                    <button
+                      type="button"
+                      className="parent-button w-full bg-primary text-white"
+                      aria-label={`Записатися: ${title}`}
+                      onClick={() => openRegistration({
+                        registrationType,
+                        sourcePage: "Табори — зимові події",
+                        eventName: title,
+                        date,
+                        time,
+                        age,
+                        additionalInfo: [price, ...details].join("\n"),
+                      })}
+                    >
+                      Записатися <ArrowRight className="size-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
 
         <section className="section-art py-12 md:py-20 bg-background" aria-labelledby="camp-atmosphere">
           <SectionDecor tone="rose" side="right" />

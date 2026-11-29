@@ -5,6 +5,8 @@ export type RegistrationType =
   | "schedule"
   | "summer_school"
   | "camp"
+  | "winter_event"
+  | "family_trip"
   | "demo_day"
   | "contact";
 
@@ -31,6 +33,8 @@ export const REGISTRATION_TYPE_LABELS: Record<RegistrationType, string> = {
   schedule: "Заняття з розкладу",
   summer_school: "Літня школа",
   camp: "Табір",
+  winter_event: "Зимова подія",
+  family_trip: "Сімейна подорож",
   demo_day: "UFO DEMO DAY",
   contact: "Звернення з форми контактів",
 };
@@ -43,6 +47,8 @@ const SUBJECT_TYPE_LABELS: Record<RegistrationType, string> = {
   schedule: "Заняття з розкладу",
   summer_school: "Літня школа",
   camp: "Табір",
+  winter_event: "Зимова подія",
+  family_trip: "Сімейна подорож",
   demo_day: "UFO DEMO DAY",
   contact: "Звернення",
 };
@@ -84,6 +90,7 @@ export function buildRegistrationSubject(ctx: RegistrationContext): string {
 export type RegistrationFormValues = {
   childName?: string;
   childAge?: string;
+  partySize?: string;
   parentName?: string;
   phone?: string;
   comment?: string;
@@ -110,7 +117,8 @@ export function buildRegistrationEmailFields(
     ["Додаткова інформація", ctx.additionalInfo],
     ["Ім’я дитини", values.childName],
     ["Вік дитини", values.childAge],
-    ["Ім’я одного з батьків", values.parentName],
+    ["Кількість учасників", values.partySize],
+    [ctx.registrationType === "family_trip" ? "Контактна особа" : "Ім’я одного з батьків", values.parentName],
     ["Телефон", values.phone],
     ["Коментар", values.comment],
     ["URL сторінки", meta.url],

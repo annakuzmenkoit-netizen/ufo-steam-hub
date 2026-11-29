@@ -39,8 +39,11 @@ export function RegistrationModal() {
   const [phone, setPhone] = useState("");
   const [childName, setChildName] = useState("");
   const [childAge, setChildAge] = useState("");
+  const [partySize, setPartySize] = useState("");
   const [comment, setComment] = useState("");
   const [course, setCourse] = useState<string>("");
+  const isFamilyTrip = context.registrationType === "family_trip";
+  const isEvent = isFamilyTrip || context.registrationType === "camp" || context.registrationType === "winter_event";
   const isInquiry = context.intent === "inquiry";
   const isWorkshop = context.registrationType === "workshop";
   const [submitting, setSubmitting] = useState(false);
@@ -94,6 +97,7 @@ export function RegistrationModal() {
     setChildName("");
     setChildAge("");
     setComment("");
+    setPartySize("");
     setCourse("");
     setSuccess(false);
     setError("");
@@ -107,8 +111,12 @@ export function RegistrationModal() {
     e.preventDefault();
     if (submitting) return;
     setDeliveryIssue(null);
-    if ((!isInquiry && (!childName.trim() || !childAge.trim())) || !parentName.trim() || !phone.trim()) {
+    if ((!isInquiry && !isFamilyTrip && (!childName.trim() || !childAge.trim())) || !parentName.trim() || !phone.trim()) {
       setError("Заповніть, будь ласка, усі обов’язкові поля.");
+      return;
+    }
+    if (isFamilyTrip && (!/^\d+$/.test(partySize) || Number(partySize) < 1)) {
+      setError("Вкажіть кількість учасників подорожі.");
       return;
     }
     if (needsCourseSelect && !course) {
@@ -142,7 +150,7 @@ export function RegistrationModal() {
           _template: "table",
           ...buildRegistrationEmailFields(
             finalContext,
-            { childName, childAge, parentName, phone, comment },
+            { childName: isFamilyTrip ? undefined : childName, childAge: isFamilyTrip ? undefined : childAge, partySize: isFamilyTrip ? partySize : undefined, parentName, phone, comment },
             currentPageMeta(),
           ),
         }),
@@ -204,7 +212,7 @@ export function RegistrationModal() {
             UFO STEAM HUB
           </div>
           <DialogTitle className="text-xl font-semibold leading-tight text-primary sm:text-2xl">
-            {success ? (isInquiry ? "Запит надіслано!" : "Заявку надіслано!") : (isInquiry ? "Дізнатися про мінікурс" : isWorkshop ? "Запис на майстерку" : "Запис на заняття")}
+            {success ? (isInquiry ? "Запит надіслано!" : "Заявку надіслано!") : (isInquiry ? "Дізнатися про мінікурс" : isWorkshop ? "Запис на майстерку" : isEvent ? "Запис на подію" : "Запис на заняття")}
           </DialogTitle>
           <DialogDescription className="text-sm leading-relaxed">
             {success ? "Дякуємо за інтерес до наших занять." : (isInquiry ? "Залиште контакти — розкажемо про програму та відповімо на запитання." : "Залиште контакти — ми зв’яжемося з вами й узгодимо деталі.")}
@@ -237,7 +245,7 @@ export function RegistrationModal() {
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-primary [&::-webkit-details-marker]:hidden">
                     <span className="min-w-0 leading-relaxed">
                       {context.program ?? context.eventName ?? context.title}
-                      {isWorkshop && context.date && ` · ${context.date}`}
+                      {(isWorkshop || isEvent) && context.date && ` · ${context.date}`}
                     </span>
                     <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
                   </summary>
@@ -274,7 +282,7 @@ export function RegistrationModal() {
               <fieldset disabled={submitting} className="min-w-0 space-y-4 disabled:opacity-70">
                 <legend className="mb-3 text-sm font-semibold text-foreground">Контакти для зв’язку</legend>
                 <div>
-                  <label htmlFor="registration-parent" className="text-sm font-medium">Ім’я одного з батьків <span aria-hidden="true">*</span></label>
+                  <label htmlFor="registration-parent" className="text-sm font-medium">{isFamilyTrip ? "Ім’я контактної особи" : "Ім’я одного з батьків"} <span aria-hidden="true">*</span></label>
                   <Input id="registration-parent" name="parentName" autoComplete="section-parent given-name" required maxLength={120} value={parentName} onChange={(event) => setParentName(event.target.value)} placeholder="Як до вас звертатися?" className="mt-1.5 h-12 rounded-xl" />
                 </div>
                 <div>
@@ -283,27 +291,36 @@ export function RegistrationModal() {
                 </div>
               </fieldset>
 
-              <fieldset disabled={submitting} className="min-w-0 space-y-4 disabled:opacity-70">
-                <legend className="mb-3 text-sm font-semibold text-foreground">{isInquiry ? "Про дитину (необов’язково)" : "Про дитину"}</legend>
-                <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] gap-3">
-                  <div>
-                    <label htmlFor="registration-child" className="text-sm font-medium">Ім’я дитини {!isInquiry && <span aria-hidden="true">*</span>}</label>
-                    <Input id="registration-child" name="childName" autoComplete="section-child given-name" required={!isInquiry} maxLength={120} value={childName} onChange={(event) => setChildName(event.target.value)} placeholder="Ім’я" className="mt-1.5 h-12 rounded-xl" />
-                  </div>
-                  <div>
-                    <label htmlFor="registration-age" className="text-sm font-medium">Вік {!isInquiry && <span aria-hidden="true">*</span>}</label>
-                    <Input id="registration-age" name="childAge" type="number" inputMode="numeric" required={!isInquiry} min={2} max={18} step={1} value={childAge} onChange={(event) => setChildAge(event.target.value)} placeholder="Років" className="mt-1.5 h-12 rounded-xl" />
-                  </div>
+              {isFamilyTrip ? (
+                <div>
+                  <label htmlFor="registration-party-size" className="text-sm font-medium">Кількість учасників <span aria-hidden="true">*</span></label>
+                  <Input id="registration-party-size" name="partySize" disabled={submitting} type="number" inputMode="numeric" required min={1} step={1} value={partySize} onChange={(event) => setPartySize(event.target.value)} className="mt-1.5 h-12 rounded-xl" />
                 </div>
-                {needsCourseSelect && (
-                  <div>
-                    <label htmlFor="registration-course" className="text-sm font-medium">Оберіть курс <span aria-hidden="true">*</span></label>
-                    <select id="registration-course" name="course" required value={course} onChange={(event) => setCourse(event.target.value)} className="mt-1.5 h-12 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-base text-foreground">
-                      <option value="" disabled>Оберіть напрям</option>
-                      {COURSE_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
-                    </select>
+              ) : (
+                <fieldset disabled={submitting} className="min-w-0 space-y-4 disabled:opacity-70">
+                  <legend className="mb-3 text-sm font-semibold text-foreground">{isInquiry ? "Про дитину (необов’язково)" : "Про дитину"}</legend>
+                  <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] gap-3">
+                    <div>
+                      <label htmlFor="registration-child" className="text-sm font-medium">Ім’я дитини {!isInquiry && <span aria-hidden="true">*</span>}</label>
+                      <Input id="registration-child" name="childName" autoComplete="section-child given-name" required={!isInquiry} maxLength={120} value={childName} onChange={(event) => setChildName(event.target.value)} placeholder="Ім’я" className="mt-1.5 h-12 rounded-xl" />
+                    </div>
+                    <div>
+                      <label htmlFor="registration-age" className="text-sm font-medium">Вік {!isInquiry && <span aria-hidden="true">*</span>}</label>
+                      <Input id="registration-age" name="childAge" type="number" inputMode="numeric" required={!isInquiry} min={2} max={18} step={1} value={childAge} onChange={(event) => setChildAge(event.target.value)} placeholder="Років" className="mt-1.5 h-12 rounded-xl" />
+                    </div>
                   </div>
-                )}
+                  {needsCourseSelect && (
+                    <div>
+                      <label htmlFor="registration-course" className="text-sm font-medium">Оберіть курс <span aria-hidden="true">*</span></label>
+                      <select id="registration-course" name="course" required value={course} onChange={(event) => setCourse(event.target.value)} className="mt-1.5 h-12 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-base text-foreground">
+                        <option value="" disabled>Оберіть напрям</option>
+                        {COURSE_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
+                      </select>
+                    </div>
+                  )}
+                </fieldset>
+              )}
+              <fieldset disabled={submitting} className="min-w-0">
                 <details className="rounded-xl border border-border px-3.5 py-2">
                   <summary className="min-h-7 cursor-pointer text-sm font-medium text-muted-foreground">Додати коментар <span className="font-normal">(необов’язково)</span></summary>
                   <label htmlFor="registration-comment" className="sr-only">Коментар або побажання</label>
