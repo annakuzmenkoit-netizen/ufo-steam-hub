@@ -44,6 +44,10 @@ type UpcomingCamp = {
 };
 
 
+import poltavaPoster from "@/assets/camps/winter-events/poltava.webp";
+import teenPartyPoster from "@/assets/camps/winter-events/teen-party.webp";
+import lightCampPoster from "@/assets/camps/winter-events/light-camp.webp";
+
 const winterEvents: {
   title: string;
   registrationType: RegistrationContext["registrationType"];
@@ -52,7 +56,7 @@ const winterEvents: {
   age?: string;
   details: string[];
   price: string;
-  icon: typeof Snowflake;
+  poster: string;
 }[] = [
   {
     title: "Передноворічний двіж",
@@ -62,7 +66,7 @@ const winterEvents: {
     age: "Для підлітків 11+ років",
     details: [],
     price: "1 000 грн",
-    icon: Sparkles,
+    poster: teenPartyPoster,
   },
   {
     title: "Табір «Світло в тобі»",
@@ -70,7 +74,7 @@ const winterEvents: {
     age: "Для дітей 7–12 років",
     details: ["Театр Комедії МО", "Раннє бронювання 28 грудня — 2 800 грн.", "Харчування оплачується окремо. Доставка з «Роккави»."],
     price: "3 000 грн",
-    icon: Snowflake,
+    poster: lightCampPoster,
   },
   {
     title: "Полтавська хода звіздарів",
@@ -82,7 +86,7 @@ const winterEvents: {
       "Їдемо орендованим автобусом.",
     ],
     price: "900 грн за дорослого · 700 грн за дитину до 12 років",
-    icon: Star,
+    poster: poltavaPoster,
   },
 ];
 
@@ -527,9 +531,9 @@ function CampsPage() {
               Зимові <span className="text-primary">події</span>
             </h2>
             <div className="mx-auto grid max-w-xl gap-4 md:max-w-none md:grid-cols-2 xl:grid-cols-3">
-              {winterEvents.map(({ title, registrationType, date, time, age, details, price, icon: Icon }) => (
+              {winterEvents.map(({ title, registrationType, date, time, age, details, price, poster }) => (
                 <article key={title} className="camp-winter-event flex min-w-0 flex-col gap-3 rounded-[1.75rem] border p-4 sm:p-5">
-                  <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+                  <header className="grid grid-cols-[minmax(0,1fr)_minmax(0,38%)] items-start gap-3">
                     <div className="space-y-2.5">
                       {date && (
                         <p className="winter-workshops__date inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold">
@@ -541,9 +545,15 @@ function CampsPage() {
                       {age && <p className="font-semibold leading-snug">{age}</p>}
                       {time && <p className="text-sm font-semibold">{time}</p>}
                     </div>
-                    <span className="grid size-11 place-items-center text-primary/50" aria-hidden="true">
-                      <Icon className="size-6" />
-                    </span>
+                    <img
+                      src={poster}
+                      alt={`Афіша події «${title}»`}
+                      width={480}
+                      height={600}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-auto w-full rounded-xl"
+                    />
                   </header>
                   {details.length > 0 && (
                     <div className="space-y-2 text-sm leading-relaxed sm:text-base">
