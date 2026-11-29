@@ -1302,10 +1302,6 @@ button.camp-story-trigger:not(:disabled, [aria-disabled="true"]) {
   box-shadow: none;
 }
 
-.camp-winter-event .winter-workshops__button {
-  flex: none;
-}
-
 .camp-story-progress {
   transform-origin: left;
   animation: camp-story-fill 5s linear both;

@@ -8,7 +8,7 @@ import { AnimatedSection } from "@/components/AnimatedSection";
 import {
   CalendarDays, Star, Snowflake, Leaf, Sun, Flower2,
   Heart, Sparkles, Trees, Smartphone, Smile, ArrowRight,
-  ChevronLeft, ChevronRight, Pause, Play, Users2, Lightbulb, Compass, Handshake, Target, Loader2, CheckCircle2,
+  ChevronDown, ChevronLeft, ChevronRight, Pause, Play, Users2, Lightbulb, Compass, Handshake, Target, Loader2, CheckCircle2,
 } from "lucide-react";
 import { Snowfall } from "@/components/Snowfall";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -54,6 +54,7 @@ const winterEvents: {
   date?: string;
   time?: string;
   age?: string;
+  description: string;
   details: string[];
   price: string;
   poster: string;
@@ -62,11 +63,8 @@ const winterEvents: {
     title: "Полтавська хода звіздарів",
     registrationType: "family_trip",
     date: "27 грудня",
-    details: [
-      "Сімейна подорож до традицій Різдва",
-      "Готуємо звізди та вирушаємо з Кременчука до Полтави, щоб стати частиною різдвяного дійства!",
-      "Їдемо орендованим автобусом.",
-    ],
+    description: "Сімейна подорож до традицій Різдва. Готуємо звізди та вирушаємо з Кременчука до Полтави, щоб стати частиною різдвяного дійства!",
+    details: ["Їдемо орендованим автобусом."],
     price: "900 грн за дорослого · 700 грн за дитину до 12 років",
     poster: poltavaPoster,
   },
@@ -76,6 +74,7 @@ const winterEvents: {
     date: "28–29 грудня",
     time: "14:00–17:00",
     age: "Для підлітків 11+ років",
+    description: "Дві передноворічні зустрічі для підлітків у святковій атмосфері.",
     details: [],
     price: "1 000 грн",
     poster: teenPartyPoster,
@@ -83,6 +82,8 @@ const winterEvents: {
   {
     title: "Табір «Світло в тобі»",
     registrationType: "camp",
+    date: "4–8 січня",
+    description: "Зимовий табір для дітей з творчістю, іграми та святковими пригодами.",
     age: "Для дітей 7–12 років",
     details: ["Театр Комедії МО", "Раннє бронювання 28 грудня — 2 800 грн.", "Харчування оплачується окремо. Доставка з «Роккави»."],
     price: "3 000 грн",
@@ -531,10 +532,9 @@ function CampsPage() {
               Зимові <span className="text-primary">події</span>
             </h2>
             <div className="mx-auto grid max-w-xl gap-4 md:max-w-none md:grid-cols-2 xl:grid-cols-3">
-              {winterEvents.map(({ title, registrationType, date, time, age, details, price, poster }) => (
-                <article key={title} className="camp-winter-event flex min-w-0 flex-col items-center gap-3">
+              {winterEvents.map(({ title, registrationType, date, time, age, description, details, price, poster }) => (
+                <article key={title} className="flex min-w-0 flex-col items-center gap-3">
                   <h3 className="sr-only">{title}</h3>
-                  <p className="sr-only">{[date, time, age, ...details, price].filter(Boolean).join(" · ")}</p>
                   <img
                     src={poster}
                     alt=""
@@ -544,22 +544,42 @@ function CampsPage() {
                     decoding="async"
                     className="block h-auto w-full rounded-3xl"
                   />
-                  <button
-                    type="button"
-                    className="parent-button winter-workshops__button w-full max-w-64 px-6"
-                    aria-label={`Записатися: ${title}`}
-                    onClick={() => openRegistration({
-                      registrationType,
-                      sourcePage: "Табори — зимові події",
-                      eventName: title,
-                      date,
-                      time,
-                      age,
-                      additionalInfo: [price, ...details].join("\n"),
-                    })}
-                  >
-                    Записатися
-                  </button>
+                  <details className="group w-full">
+                    <summary
+                      className="parent-button winter-workshops__button mx-auto flex w-full max-w-64 cursor-pointer list-none px-6 [&::-webkit-details-marker]:hidden"
+                      aria-label={`Детальніше: ${title}`}
+                    >
+                      Детальніше <ChevronDown className="size-4 group-open:rotate-180" aria-hidden="true" />
+                    </summary>
+                    <div className="mt-3 space-y-3 rounded-2xl border border-primary/15 bg-primary/5 p-4 text-sm leading-relaxed">
+                      <p>{description}</p>
+                      <div>
+                        <h4 className="font-bold text-primary">Умови участі</h4>
+                        <ul className="mt-1 space-y-1">
+                          {[date, time, age, ...details].filter(Boolean).map((condition) => (
+                            <li key={condition}>{condition}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      <p><strong className="text-primary">Вартість:</strong> {price}</p>
+                      <button
+                        type="button"
+                        className="parent-button winter-workshops__button w-full px-6"
+                        aria-label={`Зареєструватися: ${title}`}
+                        onClick={() => openRegistration({
+                          registrationType,
+                          sourcePage: "Табори — зимові події",
+                          eventName: title,
+                          date,
+                          time,
+                          age,
+                          additionalInfo: [price, ...details].join("\n"),
+                        })}
+                      >
+                        Зареєструватися
+                      </button>
+                    </div>
+                  </details>
                 </article>
               ))}
             </div>
